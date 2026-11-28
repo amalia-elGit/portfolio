@@ -124,7 +124,7 @@ export default function footer() {
         {/* Bagian Social Media */}
         <div className="flex flex-col w-full md:w-32 md:m-auto md:mt-0 p-12 md:p-0">
           <h2 className="text-gray-600 font-bold">Social Media</h2>
-          <ul className="flex flex-row md:flex-col mt-8 gap-26 sm:gap-15 md:gap-6">
+          <ul className="flex flex-col md:flex-row mt-8 gap-26 sm:gap-15 md:gap-10">
             <li>
               <a href="https://www.instagram.com/liaelwanda" className="text-pink-500" target="_blank" rel="noopener noreferrer">
                 <i className="fa-brands fa-instagram text-2xl"></i>
