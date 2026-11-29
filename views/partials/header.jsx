@@ -1,9 +1,12 @@
 // src/views/partials/Header.jsx
 import { useState, useEffect, useRef } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 export default function Header() {
-  const [isOpen, setIsOpen] = useState(false);
-  const dropdownRef = useRef(null);
+  const [activeDropdown, setActiveDropdown] = useState(null);
+  const navRef = useRef(null);
+  const location = useLocation();
+  const navigate = useNavigate();
 
   // Menghapus sisa /#home atau /#about dari URL saat halaman pertama kali dibuka
   useEffect(() => {
@@ -12,8 +15,8 @@ export default function Header() {
     }
 
     const handleClickOutside = (event) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target)) {
-        setIsOpen(false);
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setActiveDropdown(null);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -22,9 +25,19 @@ export default function Header() {
 
   // Fungsi scroll mulus tanpa menyentuh URL sama sekali
   const scrollToSection = (id) => {
-    setIsOpen(false);
+    setActiveDropdown(null);
 
-    // Pastikan URL tetap bersih tanpa hash
+    if (location.pathname !== '/') {
+      navigate('/');
+      setTimeout(() => {
+        const element = document.getElementById(id);
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, 100);
+      return;
+    }
+
     if (window.location.hash) {
       window.history.replaceState(null, '', window.location.pathname + window.location.search);
     }
@@ -35,12 +48,17 @@ export default function Header() {
     }
   };
 
+  const toggleDropdown = (menuName) => {
+    setActiveDropdown((prev) => (prev === menuName ? null : menuName));
+  };
+
   return (
     <header className="sticky top-0 z-50 flex justify-between p-6 px-12 border-b border-gray-200 text-gray-800 bg-white font-sans">
       <h1 className="hidden sm:block font-bold text-xl">Amalia</h1>
 
-      <nav className="ml-auto sm:ml-0">
-        <ul className="flex text-right list-none gap-10 items-center">
+      <nav ref={navRef} className="ml-auto sm:ml-0">
+        <ul className="flex list-none gap-10 items-center">
+          {/* Menu Home */}
           <li>
             <button
               type="button"
@@ -51,22 +69,23 @@ export default function Header() {
             </button>
           </li>
 
-          <li ref={dropdownRef} className="relative">
+          {/* Dropdown About */}
+          <li className="relative">
             <button
               type="button"
-              onClick={() => setIsOpen(!isOpen)}
-              className="hover:text-blue-500 cursor-pointer focus:outline-none flex items-center gap-1"
+              onClick={() => toggleDropdown('about')}
+              className="hover:text-blue-500 transition cursor-pointer focus:outline-none flex items-center gap-1"
             >
               About
             </button>
 
-            {isOpen && (
-              <ul className="absolute right-0 bg-white text-gray-800 shadow-xl rounded-lg border border-gray-200 p-2 mt-2 w-36 z-50">
+            {activeDropdown === 'about' && (
+              <ul className="absolute left-1/2 -translate-x-1/2 bg-white text-gray-800 shadow-xl rounded-lg border border-gray-200 p-2 mt-2 w-36 z-50">
                 <li>
                   <button
                     type="button"
                     onClick={() => scrollToSection('about')}
-                    className="w-full text-right block p-2 rounded hover:bg-gray-50 hover:text-blue-500 transition cursor-pointer"
+                    className="w-full text-center block p-2 rounded hover:bg-gray-50 hover:text-blue-500 transition cursor-pointer"
                   >
                     About Me
                   </button>
@@ -75,7 +94,7 @@ export default function Header() {
                   <button
                     type="button"
                     onClick={() => scrollToSection('sertifikat')}
-                    className="w-full text-right block p-2 rounded hover:bg-gray-50 hover:text-blue-500 transition cursor-pointer"
+                    className="w-full text-center block p-2 rounded hover:bg-gray-50 hover:text-blue-500 transition cursor-pointer"
                   >
                     Sertifikat
                   </button>
@@ -84,6 +103,32 @@ export default function Header() {
             )}
           </li>
 
+          {/* Dropdown Fitur */}
+          <li className="relative">
+            <button
+              type="button"
+              onClick={() => toggleDropdown('fitur')}
+              className="text-white hover:text-gray-700 bg-blue-400  w-16  h-8 justify-center transition cursor-pointer focus:outline-none flex items-center gap-1 rounded-lg"
+            >
+              Fitur
+            </button>
+
+            {activeDropdown === 'fitur' && (
+              <ul className="absolute left-1/2 -translate-x-1/2 bg-white text-gray-800 shadow-xl rounded-lg border border-gray-200 p-2 mt-2 w-36 z-50">
+                <li>
+                  <Link
+                    to="/buat-cv"
+                    onClick={() => setActiveDropdown(null)}
+                    className="w-full text-center block p-2 rounded hover:bg-gray-50 hover:text-blue-500 transition cursor-pointer"
+                  >
+                    Buat CV
+                  </Link>
+                </li>
+              </ul>
+            )}
+          </li>
+
+          {/* Menu Contact */}
           <li>
             <button
               type="button"
