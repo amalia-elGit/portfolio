@@ -4,6 +4,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 export default function Header() {
   const [activeDropdown, setActiveDropdown] = useState(null);
+  const [activeMenu, setActiveMenu] = useState('home');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const navRef = useRef(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -17,6 +19,7 @@ export default function Header() {
     const handleClickOutside = (event) => {
       if (navRef.current && !navRef.current.contains(event.target)) {
         setActiveDropdown(null);
+        setMobileMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -25,7 +28,9 @@ export default function Header() {
 
   // Fungsi scroll mulus tanpa menyentuh URL sama sekali
   const scrollToSection = (id) => {
+    setActiveMenu(id);
     setActiveDropdown(null);
+    setMobileMenuOpen(false);
 
     if (location.pathname !== '/') {
       navigate('/');
@@ -53,17 +58,91 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 flex justify-between p-6 px-12 border-b border-gray-200 text-gray-800 bg-white font-sans">
-      <h1 className="hidden sm:block font-bold text-xl">Amalia</h1>
+    <header className="sticky top-0 z-50 flex justify-between items-center h-25 md:h-none p-6 px-12 border-b border-gray-200 text-gray-800 bg-white font-sans ">
+      <h1 className="hidden md:block font-bold text-xl">Amalia</h1>
 
-      <nav ref={navRef} className="ml-auto sm:ml-0">
-        <ul className="flex list-none gap-10 items-center">
+      <nav ref={navRef} className="w-full md:w-auto flex justify-end md:block">
+        <button
+          type="button"
+          onClick={() => setMobileMenuOpen((prev) => !prev)}
+          aria-label="Toggle Menu"
+          className="fixed right-[50px] sm:right-[70px] flex md:hidden items-center justify-center  mr-4 shrink-0 cursor-pointer focus:outline-none"
+        >
+          <img src="/images/menu_header.png" alt="menu_header" className="h-6 w-6 object-contain" />
+        </button>
+
+        {mobileMenuOpen && (
+          <ul className="md:hidden fixed right-0 top-[73px] h-[calc(100vh-73px)] w-56 bg-white text-gray-800 shadow-xl border-l border-gray-200 p-4 space-y-2 overflow-y-auto z-50 list-none">
+            <li>
+              <button
+                type="button"
+                onClick={() => scrollToSection('home')}
+                className={`w-full text-left block p-2 rounded hover:bg-gray-50 hover:text-blue-500 transition cursor-pointer ${
+                  activeMenu === 'home' ? 'border-b-2 border-gray-900 font-medium' : ''
+                }`}
+              >
+                Home
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => scrollToSection('about')}
+                className={`w-full text-left block p-2 rounded hover:bg-gray-50 hover:text-blue-500 transition cursor-pointer ${
+                  activeMenu === 'about' ? 'border-b-2 border-gray-900 font-medium' : ''
+                }`}
+              >
+                About Me
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => scrollToSection('sertifikat')}
+                className={`w-full text-left block p-2 rounded hover:bg-gray-50 hover:text-blue-500 transition cursor-pointer ${
+                  activeMenu === 'sertifikat' ? 'border-b-2 border-gray-900 font-medium' : ''
+                }`}
+              >
+                Sertifikat
+              </button>
+            </li>
+            <li>
+              <Link
+                to="/buat-cv"
+                onClick={() => {
+                  setActiveMenu('buat-cv');
+                  setMobileMenuOpen(false);
+                }}
+                className={`inline-flex items-center justify-center px-4 h-8 bg-blue-400 text-white hover:text-gray-700 rounded-lg transition cursor-pointer ${
+                  location.pathname === '/buat-cv' ? 'border-b-2 border-gray-900' : ''
+                }`}
+              >
+                Buat CV
+              </Link>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => scrollToSection('kontak')}
+                className={`w-full text-left block p-2 rounded hover:bg-gray-50 hover:text-blue-500 transition cursor-pointer ${
+                  activeMenu === 'kontak' ? 'border-b-2 border-gray-900 font-medium' : ''
+                }`}
+              >
+                Contact
+              </button>
+            </li>
+          </ul>
+        )}
+
+        <ul className="hidden md:flex list-none gap-10 items-center">
           {/* Menu Home */}
           <li>
             <button
               type="button"
               onClick={() => scrollToSection('home')}
-              className="hover:text-blue-500 transition cursor-pointer focus:outline-none"
+              className={`pb-1 hover:text-blue-500 transition cursor-pointer focus:outline-none ${
+                activeMenu === 'home' && location.pathname === '/' ? 'border-b-2 border-gray-900' : ''
+              }`}
             >
               Home
             </button>
@@ -74,7 +153,11 @@ export default function Header() {
             <button
               type="button"
               onClick={() => toggleDropdown('about')}
-              className="hover:text-blue-500 transition cursor-pointer focus:outline-none flex items-center gap-1"
+              className={`pb-1 hover:text-blue-500 transition cursor-pointer focus:outline-none flex items-center gap-1 ${
+                (activeMenu === 'about' || activeMenu === 'sertifikat') && location.pathname === '/'
+                  ? 'border-b-2 border-gray-900'
+                  : ''
+              }`}
             >
               About
             </button>
@@ -108,7 +191,9 @@ export default function Header() {
             <button
               type="button"
               onClick={() => toggleDropdown('fitur')}
-              className="text-white hover:text-gray-700 bg-blue-400  w-16  h-8 justify-center transition cursor-pointer focus:outline-none flex items-center gap-1 rounded-lg"
+              className={`text-white hover:text-gray-700 bg-blue-400 w-16 h-8 justify-center transition cursor-pointer focus:outline-none flex items-center gap-1 rounded-lg ${
+                location.pathname === '/buat-cv' ? 'border-b-2 border-gray-900' : ''
+              }`}
             >
               Fitur
             </button>
@@ -118,7 +203,10 @@ export default function Header() {
                 <li>
                   <Link
                     to="/buat-cv"
-                    onClick={() => setActiveDropdown(null)}
+                    onClick={() => {
+                      setActiveMenu('buat-cv');
+                      setActiveDropdown(null);
+                    }}
                     className="w-full text-center block p-2 rounded hover:bg-gray-50 hover:text-blue-500 transition cursor-pointer"
                   >
                     Buat CV
@@ -133,7 +221,9 @@ export default function Header() {
             <button
               type="button"
               onClick={() => scrollToSection('kontak')}
-              className="hover:text-blue-500 transition cursor-pointer focus:outline-none"
+              className={`pb-1 hover:text-blue-500 transition cursor-pointer focus:outline-none ${
+                activeMenu === 'kontak' && location.pathname === '/' ? 'border-b-2 border-gray-900' : ''
+              }`}
             >
               Contact
             </button>
