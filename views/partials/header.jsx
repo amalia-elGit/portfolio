@@ -58,7 +58,7 @@ export default function Header() {
   };
 
   return (
-    <header className="sticky top-0 z-50 flex justify-between items-center h-25 md:h-none p-6 px-12 border-b border-gray-200 text-gray-800 bg-white font-sans ">
+    <header className="sticky top-0 z-50 flex justify-between items-center h-25 md:h-auto p-6 px-12 border-b border-gray-200 text-gray-800 bg-white font-sans">
       <h1 className="hidden md:block font-bold text-xl">Amalia</h1>
 
       <nav ref={navRef} className="w-full md:w-auto flex justify-end md:block">
@@ -66,13 +66,13 @@ export default function Header() {
           type="button"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
           aria-label="Toggle Menu"
-          className="fixed right-[50px] sm:right-[70px] flex md:hidden items-center justify-center  mr-4 shrink-0 cursor-pointer focus:outline-none"
+          className="relative flex md:hidden items-center justify-center  shrink-0 cursor-pointer focus:outline-none"
         >
           <img src="/images/menu_header.png" alt="menu_header" className="h-6 w-6 object-contain" />
         </button>
 
         {mobileMenuOpen && (
-          <ul className="md:hidden fixed right-0 top-[73px] h-[calc(100vh-73px)] w-56 bg-white text-gray-800 shadow-xl border-l border-gray-200 p-4 space-y-2 overflow-y-auto z-50 list-none">
+          <ul className="md:hidden fixed right-0 top-[100px] h-[calc(100vh-100px)] w-56 bg-white text-gray-800 shadow-xl border-l border-gray-200 p-4 space-y-2 overflow-y-auto z-50 list-none">
             <li>
               <button
                 type="button"
